@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alfredo Tattoo | Ezequiel Montes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Importación de Three.js para el fondo 3D reactivo -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        :root {
+            --bg: #0a0315; /* Ajustado al tono morado oscuro del fondo 3D */
+            --purple: #7e22ce;
+            --silver: #a3a3a3;
+        }
+        body { background-color: var(--bg); color: white; font-family: 'Inter', sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .image-container {
+            position: relative;
+            overflow: hidden;
+            border-radius: 0.75rem;
+        }
+        .image-container img {
+            transition: transform 0.3s ease-in-out;
+        }
+        .image-container:hover img {
+            transform: scale(1.05);
+        }
+        
+        /* Animación de carga para el asistente */
+        .loader {
+            border: 3px solid rgba(255,255,255,0.1);
+            border-left-color: var(--purple);
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        /* Contenedor del lienzo 3D fijado al fondo */
+        #webgl-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none; /* Crucial para interactuar con la UI del portafolio */
+        }
+    </style>
+</head>
+<body class="relative">
+
+    <!-- Render WebGL de Fondo -->
+    <div id="webgl-container"></div>
+
+    <nav class="p-4 md:p-6 flex justify-between items-center border-b border-white/10 sticky top-0 bg-black/80 backdrop-blur-md z-40">
+        <a href="#" class="flex items-center gap-4 group">
+            <img src="logo.jpeg" onerror="this.src='https://via.placeholder.com/100x100/1a1a1a/7e22ce?text=Logo'" alt="Alfredo Tattoo Logo" class="h-14 w-14 md:h-16 md:w-16 rounded-full object-cover border-2 border-purple-500/40 group-hover:border-purple-400 transition-all duration-300 shadow-[0_0_15px_rgba(126,34,206,0.4)] group-hover:shadow-[0_0_25px_rgba(126,34,206,0.6)]">
+            <h1 class="text-xl md:text-2xl font-bold tracking-tighter text-purple-500 hidden sm:block group-hover:text-purple-400 transition-colors">ALFREDO TATTOO</h1>
+        </a>
+        <div class="space-x-4 md:space-x-6 text-sm text-silver-400 flex flex-wrap justify-end">
+            <a href="#galeria" class="hover:text-white transition-colors">Galería</a>
+            <a href="#bio" class="hover:text-white transition-colors">Bio</a>
+            <a href="#cotizador" class="hover:text-white transition-colors hidden md:inline">Cotizador AI</a>
+            <a href="#ubicacion" class="hover:text-white transition-colors">Ubicación</a>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto p-6">
+        <section id="galeria" class="py-12">
+            <h2 class="text-3xl font-bold mb-8 text-silver-300">Trabajos Recientes</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Tatuaje 1: Mariposa Fineline (5.png) -->
+                <div class="group relative overflow-hidden rounded-xl h-80 glass cursor-pointer image-container" onclick="openModal('Mariposa & Flores Fineline', 'Diseño de mariposa estilizada rodeada de flores silvestres en trazos finos y sombreados suaves de alta precisión.', '5.png')">
+                    <img src="5.png" onerror="this.src='https://via.placeholder.com/500x500/1a1a1a/7e22ce?text=Mariposa+Fineline'" alt="Mariposa Fineline" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-purple-900/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center font-bold z-10 text-xl tracking-wider">Ver Detalle</div>
+                </div>
+
+                <!-- Tatuaje 2: Lettering Martínez (6.png) -->
+                <div class="group relative overflow-hidden rounded-xl h-80 glass cursor-pointer image-container" onclick="openModal('Lettering Gótico Martínez', 'Caligrafía gótica personalizada de gran formato para la espalda alta. Líneas sólidas y contraste impecable.', '6.png')">
+                    <img src="6.png" onerror="this.src='https://via.placeholder.com/500x500/1a1a1a/7e22ce?text=Lettering+Martinez'" alt="Tatuaje Lettering Martínez" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-purple-900/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center font-bold z-10 text-xl tracking-wider">Ver Detalle</div>
+                </div>
+
+                <!-- Tatuaje 3: Viuda Negra (7.png) -->
+                <div class="group relative overflow-hidden rounded-xl h-80 glass cursor-pointer image-container" onclick="openModal('Viuda Negra Minimalista', 'Diseño de viuda negra en su telaraña, detallada con tintas negras sólidas y un acento carmesí.', '7.png')">
+                    <img src="7.png" onerror="this.src='https://via.placeholder.com/500x500/1a1a1a/7e22ce?text=Viuda+Negra'" alt="Viuda Negra" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-purple-900/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center font-bold z-10 text-xl tracking-wider">Ver Detalle</div>
+                </div>
+
+                <!-- Tatuaje 4: La Muerte (1.png) -->
+                <div class="group relative overflow-hidden rounded-xl h-80 glass cursor-pointer image-container" onclick="openModal('La Muerte y el Tiempo', 'Pieza de realismo en sombras y negros profundos que retrata a la parca sosteniendo un reloj de arena.', '1.png')">
+                    <img src="1.png" onerror="this.src='https://via.placeholder.com/500x500/1a1a1a/7e22ce?text=La+Muerte'" alt="La Muerte" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-purple-900/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center font-bold z-10 text-xl tracking-wider">Ver Detalle</div>
+                </div>
+
+                <!-- Tatuaje 5: Clowna & Máscara de Gas (2.png) -->
+                <div class="group relative overflow-hidden rounded-xl h-80 glass cursor-pointer image-container" onclick="openModal('Realismo Chicano', 'Composición detallada de retrato femenino estilizado, máscara de gas y un rollo de billetes con finos degradados.', '2.png')">
+                    <img src="2.png" onerror="this.src='https://via.placeholder.com/500x500/1a1a1a/7e22ce?text=Realismo+Chicano'" alt="Realismo Chicano" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-purple-900/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center font-bold z-10 text-xl tracking-wider">Ver Detalle</div>
+                </div>
+
+                <!-- Tatuaje 6: Máscaras de Teatro (3.png) -->
+                <div class="group relative overflow-hidden rounded-xl h-80 glass cursor-pointer image-container" onclick="openModal('Tragedia y Comedia', 'Fusión clásica de tres máscaras teatrales gesticulando diversos estados de ánimo en escala de grises.', '3.png')">
+                    <img src="3.png" onerror="this.src='https://via.placeholder.com/500x500/1a1a1a/7e22ce?text=Mascaras+Teatro'" alt="Máscaras de Teatro" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-purple-900/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center font-bold z-10 text-xl tracking-wider">Ver Detalle</div>
+                </div>
+
+                <!-- Tatuaje 7: San Judas Tadeo (4.png) -->
+                <div class="group relative overflow-hidden rounded-xl h-80 glass cursor-pointer image-container" onclick="openModal('San Judas Tadeo', 'Tatuaje sacro de gran escala para la espalda. Sombreados texturizados y una aureola de precisión geométrica.', '4.png')">
+                    <img src="4.png" onerror="this.src='https://via.placeholder.com/500x500/1a1a1a/7e22ce?text=San+Judas+Tadeo'" alt="San Judas Tadeo" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-purple-900/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center font-bold z-10 text-xl tracking-wider">Ver Detalle</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="bio" class="py-16 my-12 glass p-8 rounded-2xl flex flex-col md:flex-row items-center gap-10">
+            <img src="8.jpeg" onerror="this.src='https://via.placeholder.com/200x200/1a1a1a/7e22ce?text=AT'" alt="Alfredo Tattoo" class="w-40 h-40 rounded-full object-cover border-4 border-purple-500 shadow-[0_0_30px_rgba(126,34,206,0.3)]">
+            <div>
+                <h2 class="text-3xl font-bold mb-3">Alfredo Tattoo</h2>
+                <p class="text-silver-400 text-lg leading-relaxed max-w-2xl">
+                    Especialista en tatuaje minimalista y lettering con base en <span class="text-white font-semibold">Ezequiel Montes, Querétaro</span>. 
+                    Más de 5 años de experiencia transformando conceptos e ideas en arte corporal duradero. Precisión, higiene profesional y estilo en cada trazo.
+                </p>
+            </div>
+        </section>
+
+        <section id="cotizador" class="py-12">
+            <div class="flex flex-col md:flex-row gap-8 items-start">
+                <div class="md:w-1/2">
+                    <h2 class="text-3xl font-bold mb-4 text-silver-300">Asistente de Cotización AI</h2>
+                    <p class="text-silver-400 mb-8">
+                        Describe tu idea y mi asistente virtual impulsado por inteligencia artificial analizará el diseño para darte una estimación preliminar antes de agendar vía WhatsApp.
+                    </p>
+                    
+                    <form id="aiQuoteForm" class="glass p-8 rounded-2xl flex flex-col gap-6 shadow-xl">
+                        <div>
+                            <label class="block text-sm text-silver-500 mb-2">Tu Nombre</label>
+                            <input type="text" id="nombre" required placeholder="Ej. Juan Pérez" class="w-full bg-black/50 border border-white/10 rounded-lg p-3 outline-none focus:border-purple-500 transition-colors">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm text-silver-500 mb-2">Describe tu Tatuaje</label>
+                            <textarea id="descripcion" required placeholder="Ej. Quiero una flor de loto en estilo minimalista de 5cm en el antebrazo, solo tinta negra." class="w-full bg-black/50 border border-white/10 rounded-lg p-3 outline-none focus:border-purple-500 transition-colors h-32 resize-none"></textarea>
+                        </div>
+                        
+                        <button type="submit" id="submitBtn" class="bg-purple-600 hover:bg-purple-500 text-white py-4 rounded-lg font-bold transition-all duration-300 flex justify-center items-center gap-2">
+                            <span>Analizar Idea y Cotizar</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Respuesta de la AI -->
+                <div class="md:w-1/2 w-full mt-8 md:mt-0">
+                    <div id="aiResponseContainer" class="hidden h-full">
+                        <div class="glass p-8 rounded-2xl border-l-4 border-l-purple-500 h-full flex flex-col">
+                            <h3 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                                <svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                                Análisis Preliminar
+                            </h3>
+                            <div id="aiContent" class="text-silver-300 space-y-4 mb-6 flex-grow whitespace-pre-wrap"></div>
+                            
+                            <button id="whatsappBtn" class="bg-green-600 hover:bg-green-500 py-3 px-6 rounded-lg font-bold transition-colors w-full mt-auto hidden">
+                                Confirmar y Agendar en WhatsApp
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="ubicacion" class="py-12">
+            <h2 class="text-3xl font-bold mb-8 text-silver-300">Nuestra Ubicación</h2>
+            <div class="glass p-6 rounded-2xl flex flex-col items-center shadow-xl">
+                <div class="w-full h-[400px] rounded-xl overflow-hidden relative mb-6 border border-white/10">
+                    <!-- Iframe interactivo de visualización rápida centrado en Ezequiel Montes -->
+                    <iframe 
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d119438.4842188414!2d-99.96781754020968!3d20.672957121602937!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x85d3630f9a23c343%3A0x6e268a735e5d1be8!2sEzequiel%20Montes%2C%20Qro.!5e0!3m2!1sen!2smx!4v1700000000000!5m2!1sen!2smx" 
+                        width="100%" 
+                        height="100%" 
+                        style="border:0;" 
+                        allowfullscreen="" 
+                        loading="lazy" 
+                        referrerpolicy="no-referrer-when-downgrade">
+                    </iframe>
+                </div>
+                <p class="text-silver-400 mb-6 text-center max-w-2xl text-lg">
+                    Visítanos en nuestro estudio en Ezequiel Montes. Dale clic al botón inferior para abrir las indicaciones directamente en tu celular y llegar sin problemas.
+                </p>
+                <a href="https://maps.app.goo.gl/aoxwWtHVgPiLcA8J6" target="_blank" rel="noopener noreferrer" class="bg-purple-600 hover:bg-purple-500 text-white py-4 px-8 rounded-lg font-bold transition-all duration-300 flex items-center gap-3 shadow-[0_0_20px_rgba(126,34,206,0.4)] hover:shadow-[0_0_30px_rgba(126,34,206,0.6)] hover:-translate-y-1">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    Abrir en Google Maps
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="border-t border-white/10 py-10 text-center text-silver-500 text-sm glass relative z-40 mt-8">
+        <p class="mb-2">
+            &copy; 2026 Alfredo Tattoo. Todos los derechos reservados.
+        </p>
+        <p>
+            Diseñado por <a href="https://luminibrandstudio.netlify.app/?srsltid=AfmBOoq9r9dKZy50I8pp366ICJwMe43MIy2s9XfC4hp1gBo0k8aVqaR2#bio" target="_blank" rel="noopener noreferrer" class="text-purple-400 hover:text-purple-300 font-semibold transition-colors underline decoration-purple-500/30 underline-offset-4">Lumini Brand Studio</a>
+        </p>
+    </footer>
+
+    <div id="modal" class="hidden fixed inset-0 bg-black/95 flex items-center justify-center p-4 z-50 transition-opacity" onclick="closeModal(event)">
+        <div class="glass p-6 rounded-2xl max-w-3xl w-full text-center relative overflow-hidden flex flex-col items-center border border-purple-500/30">
+            <button onclick="closeModal(event)" class="absolute top-4 right-4 text-silver-500 hover:text-white text-3xl font-bold transition-colors">&times;</button>
+            <img id="modalImage" src="" alt="Detalle del Tatuaje" class="max-h-[70vh] w-auto object-contain rounded-lg mb-6 shadow-[0_10px_40px_rgba(126,34,206,0.2)]">
+            <h3 id="modalTitle" class="text-2xl font-bold text-white mb-2"></h3>
+            <p id="modalDesc" class="text-silver-400 max-w-lg mx-auto"></p>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Inicialización del entorno 3D
+         */
+        const webglContainer = document.getElementById('webgl-container');
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x0a0315, 0.0015);
+
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        webglContainer.appendChild(renderer.domElement);
+
+        /**
+         * Generación de Geometría: Red de Partículas
+         */
+        const particleCount = 15000;
+        const geometry = new THREE.BufferGeometry();
+        const positions = new Float32Array(particleCount * 3);
+        const colors = new Float32Array(particleCount * 3);
+
+        // Colores adaptados a la marca Alfredo Tattoo
+        const color1 = new THREE.Color(0x9d4edd); // Acento vibrante
+        const color2 = new THREE.Color(0x4a148c); // Morado profundo
+
+        for(let i = 0; i < particleCount * 3; i+=3) {
+            const radius = 20 + Math.random() * 80;
+            const theta = Math.random() * 2 * Math.PI;
+            const phi = Math.acos(Math.random() * 2 - 1);
+
+            positions[i] = radius * Math.sin(phi) * Math.cos(theta);
+            positions[i+1] = radius * Math.sin(phi) * Math.sin(theta);
+            positions[i+2] = radius * Math.cos(phi);
+
+            const mixedColor = color1.clone().lerp(color2, Math.random());
+            colors[i] = mixedColor.r;
+            colors[i+1] = mixedColor.g;
+            colors[i+2] = mixedColor.b;
+        }
+
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+        const material = new THREE.PointsMaterial({
+            size: 0.15,
+            vertexColors: true,
+            blending: THREE.AdditiveBlending,
+            transparent: true,
+            opacity: 0.8,
+            depthWrite: false
+        });
+
+        const particles = new THREE.Points(geometry, material);
+        scene.add(particles);
+
+        /**
+         * Geometría secundaria: Malla alámbrica central
+         */
+        const meshGeometry = new THREE.IcosahedronGeometry(15, 2);
+        const meshMaterial = new THREE.MeshBasicMaterial({ 
+            color: 0x9d4edd,
+            wireframe: true, 
+            transparent: true, 
+            opacity: 0.1 
+        });
+        const coreMesh = new THREE.Mesh(meshGeometry, meshMaterial);
+        scene.add(coreMesh);
+
+        /**
+         * Geometría terciaria: Icosaedros flotantes periféricos
+         */
+        const floatingIcos = [];
+        const icoGeometry = new THREE.IcosahedronGeometry(2, 0);
+        const icoMaterial = new THREE.MeshBasicMaterial({
+            color: 0xa480f2, 
+            wireframe: true,
+            transparent: true,
+            opacity: 0.25
+        });
+
+        for (let i = 0; i < 45; i++) {
+            const ico = new THREE.Mesh(icoGeometry, icoMaterial);
+            
+            ico.position.x = (Math.random() - 0.5) * 120;
+            ico.position.y = (Math.random() - 0.5) * 120;
+            ico.position.z = (Math.random() - 0.5) * 100 - 10; 
+            
+            const s = Math.random() * 2 + 0.5;
+            ico.scale.set(s, s, s);
+            
+            ico.userData = {
+                rx: (Math.random() - 0.5) * 0.015,
+                ry: (Math.random() - 0.5) * 0.015,
+                floatSpeed: Math.random() * 0.02 + 0.01,
+                initialY: ico.position.y
+            };
+            
+            floatingIcos.push(ico);
+            scene.add(ico);
+        }
+
+        camera.position.z = 50;
+
+        /**
+         * Lógica de Tracking de Scroll
+         */
+        let scrollY = window.scrollY;
+        let currentScroll = 0;
+        let targetScroll = 0;
+
+        window.addEventListener('scroll', () => {
+            targetScroll = window.scrollY;
+        });
+
+        /**
+         * Loop de Renderizado principal
+         */
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const elapsedTime = clock.getElapsedTime();
+
+            currentScroll += (targetScroll - currentScroll) * 0.05;
+            
+            // Factor dinámico basado en la altura del portafolio
+            const maxScroll = Math.max(1, document.body.scrollHeight - window.innerHeight);
+            const scrollFactor = currentScroll / maxScroll;
+
+            particles.rotation.y = elapsedTime * 0.05 + (currentScroll * 0.001);
+            particles.rotation.x = elapsedTime * 0.02 + (currentScroll * 0.0005);
+            
+            coreMesh.rotation.y = elapsedTime * -0.1 + (currentScroll * 0.002);
+            coreMesh.rotation.x = elapsedTime * -0.05 + (currentScroll * 0.001);
+
+            const scale = 1 + scrollFactor * 1.5;
+            coreMesh.scale.set(scale, scale, scale);
+
+            floatingIcos.forEach((ico, index) => {
+                ico.rotation.x += ico.userData.rx + (currentScroll * 0.00005);
+                ico.rotation.y += ico.userData.ry + (currentScroll * 0.00005);
+                ico.position.y = ico.userData.initialY + Math.sin(elapsedTime * ico.userData.floatSpeed + index) * 8 + (scrollFactor * 25);
+            });
+
+            camera.position.z = 50 - (scrollFactor * 30);
+            camera.position.y = -(scrollFactor * 10);
+
+            const positionsAttribute = particles.geometry.attributes.position;
+            for (let i = 0; i < particleCount; i++) {
+                const i3 = i * 3;
+                const originalZ = positions[i3 + 2];
+                positionsAttribute.array[i3 + 2] = originalZ + Math.sin(elapsedTime * 2 + positions[i3]) * (1 + scrollFactor * 10);
+            }
+            positionsAttribute.needsUpdate = true;
+
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Trigger inicial
+        animate();
+
+        // Modal Logic
+        function openModal(title, desc, imgSrc) {
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalDesc').innerText = desc;
+            const modalImage = document.getElementById('modalImage');
+            
+            if (imgSrc && imgSrc.trim() !== '') {
+                modalImage.src = imgSrc;
+                modalImage.style.display = 'block';
+            } else {
+                modalImage.style.display = 'none';
+            }
+            document.getElementById('modal').classList.remove('hidden');
+        }
+
+        function closeModal(event) {
+            if (event.target.id === 'modal' || event.target.tagName === 'BUTTON') {
+                document.getElementById('modal').classList.add('hidden');
+                setTimeout(() => { document.getElementById('modalImage').src = ''; }, 300);
+            }
+        }
+
+        // Gemini AI Logic
+        const apiKey = ""; // <--- REEMPLAZAR ESTA LINEA: Pega aquí tu API Key de Google AI Studio (https://aistudio.google.com/app/apikey)
+        let currentQuoteData = null;
+
+        document.getElementById('aiQuoteForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if(!apiKey) {
+                // Alerta nativa personalizada (sin usar el bloqueador alert)
+                const aiContent = document.getElementById('aiContent');
+                document.getElementById('aiResponseContainer').classList.remove('hidden');
+                aiContent.innerHTML = `<span class="text-amber-400 font-semibold block mb-2">Aviso del sistema:</span>Para habilitar el análisis en tiempo real por inteligencia artificial, debes configurar tu API Key de Google AI Studio en el código (variable 'apiKey' en la sección de scripts).`;
+                return;
+            }
+
+            const btn = document.getElementById('submitBtn');
+            const responseContainer = document.getElementById('aiResponseContainer');
+            const aiContent = document.getElementById('aiContent');
+            const waBtn = document.getElementById('whatsappBtn');
+            const descripcion = document.getElementById('descripcion').value;
+            const nombre = document.getElementById('nombre').value;
+
+            // UI Feedback
+            btn.disabled = true;
+            btn.innerHTML = '<div class="loader"></div> <span>Analizando...</span>';
+            responseContainer.classList.remove('hidden');
+            aiContent.innerHTML = '<p class="text-center text-purple-400 mt-10">La Inteligencia Artificial está evaluando tu diseño, calculando dimensiones y estimando tiempos de sesión...</p>';
+            waBtn.classList.add('hidden');
+
+            // Prompt Engineering para que actúe como asistente de tatuador
+            const systemPrompt = `Eres el asistente virtual experto del estudio 'Alfredo Tattoo' ubicado en Ezequiel Montes, Querétaro. Alfredo se especializa en tatuajes de estilo Minimalista, Fineline y Lettering (tintas negra, morada y plateada).
+            
+            Tu objetivo es leer la descripción del cliente y proporcionar una cotización preliminar muy profesional, amistosa y estructurada.
+            
+            Debes responder ESTRICTAMENTE en este formato:
+            
+            **Análisis de Diseño:** (Un breve párrafo comentando si la idea suena bien y encaja en los estilos de Alfredo).
+            **Complejidad Estimada:** (Baja, Media, o Alta).
+            **Rango de Precio Estimado:** (Inventa un rango en pesos mexicanos MXN razonable basado en la complejidad, ej. $800 - $1500 MXN. Añade que el precio final se da en el estudio).
+            **Siguiente paso:** (Invita al usuario a enviar el mensaje a WhatsApp para afinar detalles).`;
+
+            const userQuery = `Cliente: ${nombre}\nIdea de tatuaje: ${descripcion}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+            };
+
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) throw new Error('Error en la API');
+                
+                const result = await response.json();
+                const aiText = result.candidates[0].content.parts[0].text;
+                
+                // Formatear texto (básico de Markdown a HTML)
+                const formattedText = aiText.replace(/\*\*(.*?)\*\*/g, '<strong class="text-purple-400">$1</strong>');
+                
+                aiContent.innerHTML = formattedText;
+                waBtn.classList.remove('hidden');
+                
+                // Guardar datos para WhatsApp
+                currentQuoteData = { nombre, descripcion };
+
+            } catch (error) {
+                console.error(error);
+                aiContent.innerHTML = `<span class="text-red-400">Hubo un problema procesando la solicitud. Por favor intenta de nuevo o contacta directamente.</span>`;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<span>Analizar Idea y Cotizar</span>';
+            }
+        });
+
+        // Generar enlace dinámico a WhatsApp
+        document.getElementById('whatsappBtn').addEventListener('click', () => {
+            if(currentQuoteData) {
+                const phone = '524411030693'; // <--- Reemplaza con el número de WhatsApp real de Alfredo si lo requieres
+                const text = `Hola Alfredo, soy ${currentQuoteData.nombre}. Usé tu asistente virtual y quiero agendar mi idea:\n\n"${currentQuoteData.descripcion}"\n\n¿Podemos platicar los detalles?`;
+                const encodedText = encodeURIComponent(text);
+                window.open(`https://wa.me/${phone}?text=${encodedText}`, '_blank');
+            }
+        });
+    </script>
+</body>
+</html>
